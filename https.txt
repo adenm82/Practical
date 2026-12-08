@@ -1,0 +1,56 @@
+Dnf -y install httpd
+Systemctl start httpd
+Systemctl enable httpd
+Verify installation with localhost in firefox
+Add index.html file to /var/www/html
+Systemctl restart httpd
+Activity 2 (not part of https but still might have to do)
+  Add the following to httpd.conf
+  <Directory “/www/virtualhosts”>
+  AllowOverride None
+  Require all granted
+  </Directory>
+  Create www.jensenhuang.com.conf file in /etc/httpd/conf.d (use domain from practical)
+  <VirtualHost *:80>
+  DocumentRoot /www/virtualhosts/www.jensenhuang.com
+  ServerName www.jensenhuang.com
+  ErrorLog logs/www.jensenhuang.com-error.log
+  </VirtualHost>
+  mkdir -p /www/virtualhosts/www.jensenhuang.com
+  Add index.html to /www/virtualhosts/www.jensenhuang.com
+  Systemctl restart httpd
+  Create _default_.conf in conf.d
+  Same as other conf except DocumentRoot is /var/www/html
+  Add 127.0.0.1 www.jensenhuang.com to /etc/hosts file
+  Firewall-cmd –zone=public –add-service=http –permanent
+  Firewall-cmd –reload
+  Create cname aliases in DNS on Windows server, use web server as Data field
+  Visit www.jensenhuang.com to verify it works
+Dnf install openssl -y
+*Make sure we are in the / directory to make file pathing easiest
+Openssl genrsa -des3 -out private.key 2048
+Enter password as passphrase
+Openssl req -key private.key -new -out server.csr
+Enter information (important is Common name, enter hostname.domain.com)
+Openssl x509 -signkey private.key -in server.csr -req -days 365 -out server.crt
+Systemctl restart httpd
+Dnf -y install mod_ssl
+Edit /etc/httpd/conf.d/ssl.conf file
+SSLCertificateFile and SSLCertificateKeyFile, change to correct paths
+
+
+
+Create webserver_ssl.jensenhuang.com.conf in conf.d
+<VirtualHost *:443>
+ServerName www.jensenhuang.com
+DocumentRoot /var/www/html
+SSLEngine on
+SSLCertificateFile server.crt
+SSLCertificateKeyFile private.key
+</VirtualHost>
+Systemctl restart httpd
+*Should prompt for passphrase now
+Go to https://localhost
+Advanced
+Accept the Risk and Continue
+Done!
